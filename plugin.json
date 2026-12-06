@@ -1,0 +1,12 @@
+{
+  "name": "shima-quota-sync",
+  "displayName": "Shima Quota Sync",
+  "version": "1.0.0",
+  "description": "Zero-UI read-only background Antigravity quota probe companion for Shima. Writes privacy-hashed multi-account quota snapshots locally.",
+  "author": {
+    "name": "Miruku-H",
+    "url": "https://github.com/Miruku-H"
+  },
+  "homepage": "https://github.com/Miruku-H/shima-quota-sync",
+  "repository": "https://github.com/Miruku-H/shima-quota-sync"
+}

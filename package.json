@@ -1,0 +1,24 @@
+{
+  "name": "shima-quota-sync",
+  "version": "1.0.0",
+  "description": "Standalone zero-UI Antigravity quota probe companion plugin and daemon for Shima.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "shima-quota-sync": "./bin/shima-quota-sync.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/quota-sync.test.mjs",
+    "start": "node bin/shima-quota-sync.mjs --daemon",
+    "once": "node bin/shima-quota-sync.mjs --once",
+    "status": "node bin/shima-quota-sync.mjs --status"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Miruku-H/shima-quota-sync.git"
+  },
+  "homepage": "https://github.com/Miruku-H/shima-quota-sync"
+}
