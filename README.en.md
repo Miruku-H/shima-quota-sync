@@ -138,6 +138,8 @@ node bin/shima-quota-sync.mjs --daemon --dir /path/to/data --interval 30000
    ```bash
    node --test test/quota-sync.test.mjs
    ```
+4. **Quota only changes after opening Antigravity's quota panel**: since Antigravity 2.39 the language server caches `RetrieveUserQuotaSummary` and only refetches upstream for requests carrying `forceRefresh`. Upgrade to v1.0.1+ (forced refresh by default) and make sure `SHIMA_QUOTA_FORCE_REFRESH` is not set to `0`.
+5. **Reinstalling while Antigravity is running**: since v1.0.1 `install.ps1` overwrites files in place instead of deleting the `sidecars/quota-sync` folder the sidecar is using. Older installers could fail halfway and leave `main.mjs` missing; rerun the new `install.ps1` to recover.
 
 ---
 

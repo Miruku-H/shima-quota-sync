@@ -138,6 +138,8 @@ node bin/shima-quota-sync.mjs --daemon --dir /path/to/data --interval 30000
    ```bash
    node --test test/quota-sync.test.mjs
    ```
+4. **额度只在打开 Antigravity 额度面板后才变化**：Antigravity 2.39 起语言服务器会缓存 `RetrieveUserQuotaSummary`，只有带 `forceRefresh` 的请求才会回源。请升级到 v1.0.1 及以上（默认强制刷新），并确认 `SHIMA_QUOTA_FORCE_REFRESH` 没有被设为 `0`。
+5. **Antigravity 运行中重装插件**：v1.0.1 起 `install.ps1` 原地覆盖文件，不再删除被 sidecar 占用的 `sidecars/quota-sync` 目录；旧版安装脚本可能删到一半失败，导致 `main.mjs` 丢失，重新运行新版 `install.ps1` 即可恢复。
 
 ---
 
