@@ -122,6 +122,7 @@ node bin/shima-quota-sync.mjs --daemon --dir /path/to/data --interval 30000
 | --- | --- | --- |
 | `SHIMA_QUOTA_SYNC_DIR` | 快照输出目录 | `~/.gemini/antigravity/plugin_data/shima-quota-sync` |
 | `SHIMA_QUOTA_POLL_MS` | 后台轮询间隔（毫秒，最小 5000） | `20000` |
+| `SHIMA_QUOTA_FORCE_REFRESH` | 设为 `0` 时只读语言服务器缓存（Antigravity 2.39 起缓存只在强制刷新时更新，默认强制） | `1` |
 | `SHIMA_DEVTOOLS_PORT_FILE` | 自定义 `DevToolsActivePort` 路径 | 自动按系统解析 |
 | `SHIMA_APP_STORAGE_FILE` | 自定义 `app_storage.json` 路径 | 自动按系统解析 |
 

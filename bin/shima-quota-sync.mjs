@@ -16,7 +16,7 @@ function readPackageVersion() {
       return parsed.version.trim();
     }
   } catch {}
-  return '1.0.0';
+  return '1.0.1';
 }
 
 export function formatHelp() {
@@ -41,6 +41,7 @@ export function formatHelp() {
     'Environment variables:',
     '  SHIMA_QUOTA_SYNC_DIR     Output directory (default: ~/.gemini/antigravity/plugin_data/shima-quota-sync)',
     '  SHIMA_QUOTA_POLL_MS      Daemon poll interval in milliseconds (default: 20000, min: 5000)',
+    '  SHIMA_QUOTA_FORCE_REFRESH Set to 0 to read the LS cached quota instead of forcing an upstream refresh',
     '  ANTIGRAVITY_LS_ADDRESS   Loopback Language Server address (injected automatically in sidecar mode)',
     '  ANTIGRAVITY_CSRF_TOKEN   Loopback Language Server CSRF token (injected automatically in sidecar mode)',
     '  SHIMA_DEVTOOLS_PORT_FILE Override path to DevToolsActivePort for CDP fallback',

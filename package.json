@@ -1,6 +1,6 @@
 {
   "name": "shima-quota-sync",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Standalone zero-UI Antigravity quota probe companion plugin and daemon for Shima.",
   "type": "module",
   "license": "MIT",

@@ -80,11 +80,27 @@ foreach ($f in $requiredFiles) {
 }
 
 foreach ($d in $requiredDirs) {
+    $srcSub = Join-Path $resolvedSource $d
     $destSub = Join-Path $resolvedTarget $d
-    if (Test-Path -LiteralPath $destSub) {
-        Remove-Item -LiteralPath $destSub -Recurse -Force
+    # Update in place: a running sidecar keeps sidecars\quota-sync as its working directory,
+    # so deleting the folder fails halfway and leaves it empty. Overwrite files instead and
+    # prune only files that no longer exist upstream.
+    New-Item -ItemType Directory -Path $destSub -Force | Out-Null
+    Get-ChildItem -LiteralPath $srcSub -Recurse -Force | ForEach-Object {
+        $relative = $_.FullName.Substring($srcSub.Length).TrimStart('\', '/')
+        $targetPath = Join-Path $destSub $relative
+        if ($_.PSIsContainer) {
+            New-Item -ItemType Directory -Path $targetPath -Force | Out-Null
+        } else {
+            Copy-Item -LiteralPath $_.FullName -Destination $targetPath -Force
+        }
     }
-    Copy-Item -LiteralPath (Join-Path $resolvedSource $d) -Destination $destSub -Recurse -Force
+    Get-ChildItem -LiteralPath $destSub -Recurse -File -Force | ForEach-Object {
+        $relative = $_.FullName.Substring($destSub.Length).TrimStart('\', '/')
+        if (-not (Test-Path -LiteralPath (Join-Path $srcSub $relative))) {
+            Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
+        }
+    }
 }
 
 Write-Host "Installed shima-quota-sync (Node $nodeVersion) to:" -ForegroundColor Green

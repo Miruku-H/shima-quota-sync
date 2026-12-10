@@ -122,6 +122,7 @@ node bin/shima-quota-sync.mjs --daemon --dir /path/to/data --interval 30000
 | --- | --- | --- |
 | `SHIMA_QUOTA_SYNC_DIR` | Output directory for snapshots | `~/.gemini/antigravity/plugin_data/shima-quota-sync` |
 | `SHIMA_QUOTA_POLL_MS` | Daemon poll interval in ms (min 5000) | `20000` |
+| `SHIMA_QUOTA_FORCE_REFRESH` | Set to `0` to read the language server cached quota (Antigravity 2.39+ only refreshes it on forced requests) | `1` |
 | `SHIMA_DEVTOOLS_PORT_FILE` | Custom `DevToolsActivePort` path | Platform default |
 | `SHIMA_APP_STORAGE_FILE` | Custom `app_storage.json` path | Platform default |
 

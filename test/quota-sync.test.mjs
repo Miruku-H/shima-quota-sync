@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { parseCliArgs } from '../bin/shima-quota-sync.mjs';
 import { computeNextDelayMs, startDaemon, syncOnce } from '../lib/daemon.mjs';
 import {
+  CDP_EVAL_EXPRESSION,
   getAppStoragePath,
   getDevToolsPortFilePath,
   probeQuota,
@@ -385,6 +386,59 @@ test('probeViaLanguageServer supports HTTP, HTTPS self-signed fallback, and hash
   assert.equal(calls[1].protocol, 'https:');
   assert.equal(calls[1].csrf, 'csrf-sample');
   assert.equal(calls[2].protocol, 'https:');
+});
+
+test('probeViaLanguageServer sends forceRefresh so Antigravity 2.39+ LS cache never serves stale quota', async () => {
+  const calls = [];
+  const res = await probeViaLanguageServer({
+    env: { ANTIGRAVITY_LS_ADDRESS: '127.0.0.1:54321', ANTIGRAVITY_CSRF_TOKEN: 'csrf-sample' },
+    requestFn: async (opts) => {
+      calls.push({ rpcPath: opts.rpcPath, body: opts.body });
+      if (opts.rpcPath.endsWith('RetrieveUserQuotaSummary')) {
+        return { status: 200, json: { response: { groups: [] } }, text: '' };
+      }
+      return { status: 200, json: { userStatus: { email: 'a@example.com' } }, text: '' };
+    },
+  });
+
+  assert.equal(res.ok, true);
+  const quotaCall = calls.find((c) => c.rpcPath.endsWith('RetrieveUserQuotaSummary'));
+  assert.deepEqual(JSON.parse(quotaCall.body), { forceRefresh: true });
+  const statusCall = calls.find((c) => c.rpcPath.endsWith('GetUserStatus'));
+  assert.deepEqual(JSON.parse(statusCall.body), {});
+  assert.match(CDP_EVAL_EXPRESSION, /forceRefresh/);
+});
+
+test('probeViaLanguageServer falls back to cached quota when forced refresh is rejected', async () => {
+  const quotaBodies = [];
+  const mockGroups = [{ displayName: 'Gemini Models', buckets: [{ bucketId: 'gemini-5h', remainingFraction: 0.5 }] }];
+  const res = await probeViaLanguageServer({
+    env: { ANTIGRAVITY_LS_ADDRESS: '127.0.0.1:54321', ANTIGRAVITY_CSRF_TOKEN: 'csrf-sample' },
+    requestFn: async (opts) => {
+      if (opts.rpcPath.endsWith('RetrieveUserQuotaSummary')) {
+        quotaBodies.push(JSON.parse(opts.body));
+        if (JSON.parse(opts.body).forceRefresh) return { status: 503, json: null, text: 'upstream unavailable' };
+        return { status: 200, json: { response: { groups: mockGroups } }, text: '' };
+      }
+      return { status: 404, json: null, text: '' };
+    },
+  });
+
+  assert.equal(res.ok, true);
+  assert.equal(res.groups.length, 1);
+  assert.deepEqual(quotaBodies, [{ forceRefresh: true }, {}]);
+});
+
+test('SHIMA_QUOTA_FORCE_REFRESH=0 opts out of forced refresh', async () => {
+  const quotaBodies = [];
+  await probeViaLanguageServer({
+    env: { ANTIGRAVITY_LS_ADDRESS: '127.0.0.1:54321', ANTIGRAVITY_CSRF_TOKEN: 'csrf-sample', SHIMA_QUOTA_FORCE_REFRESH: '0' },
+    requestFn: async (opts) => {
+      if (opts.rpcPath.endsWith('RetrieveUserQuotaSummary')) quotaBodies.push(JSON.parse(opts.body));
+      return { status: 200, json: { response: { groups: [] } }, text: '' };
+    },
+  });
+  assert.deepEqual(quotaBodies, [{}]);
 });
 
 test('probeQuota falls back cleanly from LS RPC 403/404 to ephemeral CDP and closes WebSocket immediately', async () => {
